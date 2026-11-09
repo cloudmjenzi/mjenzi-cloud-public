@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>eSOC — Managed security operations centre | Mjenzi Cloud</title>
+  <meta name="description" content="Mjenzi eSOC: 24/7 managed security monitoring, detection and response for SACCOs, insurers, microfinance and enterprises in Kenya, South Africa, Botswana and Zimbabwe. Built on open source. Resell it under your own brand.">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://mjenzi.cloud/esoc.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Mjenzi eSOC — managed security operations centre">
+  <meta property="og:description" content="24/7 threat monitoring and response for SACCOs, insurers and enterprises in Africa. Built on open source. Resell it under your brand.">
+  <meta property="og:url" content="https://mjenzi.cloud/esoc.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/styles.css?v=20261108a">
+  <style>
+    .page-hero { --hero-glow: rgba(255,107,107,.16); }
+    .page-hero .eyebrow { color: #ff8a8a; }
+    .hero-split { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; }
+    @media (max-width: 980px) { .hero-split { grid-template-columns: 1fr; } }
+    .soc-card { background: rgba(12,19,34,.88); border: 1px solid var(--line-strong); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; }
+    .soc-top { display: flex; gap: 6px; padding: 12px 14px; border-bottom: 1px solid var(--line); align-items: center; }
+    .soc-top i { width: 10px; height: 10px; border-radius: 50%; background: #2a3550; }
+    .soc-top span { margin-left: 10px; font-size: .78rem; color: var(--faint); font-family: ui-monospace, Menlo, monospace; }
+    .soc-body { padding: 16px; display: grid; gap: 8px; }
+    .soc-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 4px; }
+    .soc-kpis div { border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+    .soc-kpis b { display: block; font-family: var(--display); font-size: 1.35rem; }
+    .soc-kpis span { font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--faint); }
+    .soc-row { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,.025); border: 1px solid var(--line); font-size: .86rem; }
+    .soc-row small { display: block; color: var(--faint); font-size: .75rem; }
+    .sv { font-size: .66rem; font-weight: 700; letter-spacing: .05em; padding: 3px 7px; border-radius: 6px; text-transform: uppercase; }
+    .sv.c { color: #ff4d6d; background: rgba(255,77,109,.14); } .sv.h { color: #ff8a3d; background: rgba(255,138,61,.14); } .sv.m { color: #f5c542; background: rgba(245,197,66,.12); }
+    .soc-row .st { font-size: .72rem; color: var(--faint); }
+    .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    @media (max-width: 1000px) { .grid4 { grid-template-columns: 1fr 1fr; } .grid3 { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) { .grid4 { grid-template-columns: 1fr; } }
+    .card h3 { margin-bottom: 8px; }
+    .card p { font-size: .93rem; }
+    .steps .card::before { counter-increment: s; content: "0" counter(s); font-family: var(--display); font-size: 2.2rem; font-weight: 700; color: rgba(255,107,107,.35); display: block; margin-bottom: 6px; }
+    .steps { counter-reset: s; }
+    .plan { display: flex; flex-direction: column; }
+    .plan .for { font-size: .85rem; color: var(--faint); margin-bottom: 14px; }
+    .plan .ticks { flex: 1; margin-bottom: 20px; }
+    .plan.hl { border-color: rgba(255,107,107,.45); background: linear-gradient(180deg, rgba(255,107,107,.08), rgba(17,26,46,.6)); }
+    .reg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    @media (max-width: 900px) { .reg { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 520px) { .reg { grid-template-columns: 1fr; } }
+    .reg div { border: 1px solid var(--line); border-radius: 14px; padding: 18px; background: rgba(255,255,255,.02); }
+    .reg b { display: block; font-family: var(--display); margin-bottom: 6px; }
+    .reg span { color: var(--muted); font-size: .88rem; }
+    .oss { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .oss span { padding: 8px 14px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: .88rem; color: #c9d3e8; background: rgba(255,255,255,.02); }
+    .oss span b { color: var(--text); }
+    .tier { display: grid; gap: 10px; }
+    .tier div { padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+    .tier div b { font-family: var(--display); }
+    .tier div span { color: var(--faint); font-size: .84rem; text-align: right; }
+    .tier div:nth-child(1) { border-color: rgba(46,230,197,.4); background: linear-gradient(90deg, rgba(46,230,197,.10), var(--surface)); }
+    .tier div:nth-child(2) { border-color: rgba(255,181,71,.4); }
+    .checks { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 12px; }
+    .checks li { display: flex; gap: 12px; color: #c4cee3; }
+    .checks li svg { flex-shrink: 0; margin-top: 3px; color: var(--accent-2); }
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+    @media (max-width: 900px) { .split { grid-template-columns: 1fr; gap: 32px; } }
+  </style>
+</head>
+<body data-page="soc">
+
+<section class="page-hero">
+  <div class="wrap hero-split">
+    <div>
+      <div class="eyebrow">Mjenzi eSOC · Managed security operations</div>
+      <h1>A security team watching your systems <span class="grad">24 hours a day.</span></h1>
+      <p class="lede">We monitor your servers, laptops, network, Microsoft 365 and core systems, spot attacks early, and help you respond, for a fixed monthly fee. Built for SACCOs, insurers, microfinance and enterprises in Kenya, South Africa, Botswana and Zimbabwe.</p>
+      <div class="actions"><a class="btn btn-primary" href="/?topic=soc#contact">Book a live demo</a><a class="btn btn-ghost" href="#resell">Resell eSOC</a><a class="btn btn-ghost" href="https://soc.mjenzi.cloud" rel="noopener">Customer sign-in</a></div>
+    </div>
+    <div class="soc-card reveal" aria-label="Example eSOC console">
+      <div class="soc-top"><i></i><i></i><i></i><span>soc.mjenzi.cloud · overview</span></div>
+      <div class="soc-body">
+        <div class="soc-kpis"><div><b style="color:#ff4d6d">2</b><span>Open critical</span></div><div><b>9,412</b><span>Events / hour</span></div><div><b>11m</b><span>Time to respond</span></div></div>
+        <div class="soc-row"><span class="sv c">Critical</span><div>Threat-intel match: known C2 server<small>Insurance · claims server</small></div><span class="st">2m ago</span></div>
+        <div class="soc-row"><span class="sv h">High</span><div>Password spraying on Microsoft 365<small>SACCO · 14 accounts targeted</small></div><span class="st">9m ago</span></div>
+        <div class="soc-row"><span class="sv h">High</span><div>Failed M-Pesa API logins<small>SACCO · mobile-money gateway</small></div><span class="st">21m ago</span></div>
+        <div class="soc-row"><span class="sv m">Medium</span><div>SQL injection on member portal<small>Microfinance · web server</small></div><span class="st">34m ago</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap ways">
+    <div class="way svc reveal">
+      <span class="way-label">Use ours · service</span>
+      <h3>Managed eSOC</h3>
+      <p>Connect your systems to our security operations centre. Our analysts watch the alerts, investigate, and call you when something needs action.</p>
+      <div class="terms"><span>Pay monthly</span><span>Live in days</span><span>No licences to buy</span></div>
+      <ul class="ticks">
+        <li>24/7 monitoring, alert triage and incident cases</li>
+        <li>Your own console: alerts, investigations and reports</li>
+        <li>Monthly board report mapped to your regulator</li>
+      </ul>
+      <div class="actions"><a class="btn btn-primary" href="/?topic=soc#contact">Get a quote</a></div>
+    </div>
+    <div class="way hw reveal">
+      <span class="way-label">Build yours · on your hardware</span>
+      <h3>Your own SOC platform</h3>
+      <p>We install the same eSOC platform on servers in your data centre, so logs never leave your premises. Run it yourself, or we run it for you.</p>
+      <div class="terms"><span>You own it</span><span>Data stays in-house</span><span>For banks, insurers, government</span></div>
+      <ul class="ticks">
+        <li>Sized, installed and tuned by our engineers</li>
+        <li>Training for your team, with our analysts as backup</li>
+        <li>Open source: no per-GB licence bills</li>
+      </ul>
+      <div class="actions"><a class="btn btn-primary" href="/?topic=soc#contact" style="background:var(--accent-2);color:#2a1a00;box-shadow:0 8px 30px rgba(255,181,71,.25)">Plan your SOC</a><a class="btn btn-ghost" href="/sizing.html">Size servers</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow" style="color:#ff8a8a">What we watch</div>
+      <h2>Every place an attacker gets in.</h2>
+    </div>
+    <div class="grid4 reveal">
+      <div class="card"><h3>Servers &amp; laptops</h3><p>An agent on Windows, Linux and Mac spots malware, suspicious PowerShell, new admin accounts, cleared logs and file tampering.</p></div>
+      <div class="card"><h3>Your network</h3><p>A small sensor on your switch inspects traffic for intrusions, command-and-control and data leaving the building.</p></div>
+      <div class="card"><h3>Microsoft 365 &amp; cloud</h3><p>Password spraying, impossible sign-ins and risky logins to email, Teams and SharePoint.</p></div>
+      <div class="card"><h3>Core banking &amp; mobile money</h3><p>Failed logins and unusual activity on core banking, M-Pesa, EcoCash, Orange Money and member portals.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow" style="color:#ff8a8a">How it works</div>
+      <h2>From sign-up to protected in a week.</h2>
+    </div>
+    <div class="grid4 steps reveal">
+      <div class="card"><h3>Connect</h3><p>We install agents and a network sensor with your IT team, usually in a day. Nothing to buy upfront.</p></div>
+      <div class="card"><h3>Detect</h3><p>Detection rules mapped to MITRE ATT&amp;CK, intrusion signatures and live threat intelligence check every event.</p></div>
+      <div class="card"><h3>Respond</h3><p>Analysts confirm real threats, open a case, and call you with clear steps, within an agreed response time.</p></div>
+      <div class="card"><h3>Report</h3><p>A monthly report for management and the board: what we saw, how fast we acted, and what to fix next.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow" style="color:#ff8a8a">Built for regulated sectors</div>
+      <h2>Evidence your regulator and auditors ask for.</h2>
+      <p>Monthly reports map our monitoring to data protection law and your sector regulator's cyber-risk expectations. They support your compliance programme; they are not legal advice.</p>
+    </div>
+    <div class="reg reveal">
+      <div><b>SACCOs &amp; microfinance</b><span>Kenya Data Protection Act and SASRA expectations; Zimbabwe Cyber and Data Protection Act; mobile-money fraud signals.</span></div>
+      <div><b>Insurers</b><span>IRA Kenya, Botswana NBFIRA and IPEC Zimbabwe cyber-risk expectations; claims and broker portals watched.</span></div>
+      <div><b>South Africa</b><span>POPIA security safeguards and breach notification; FSCA / Prudential Authority Joint Standard on cybersecurity and cyber resilience.</span></div>
+      <div><b>Enterprises</b><span>ISO 27001 and SOC 2 monitoring controls, incident records and audit trails from day one.</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow" style="color:#ff8a8a">Plans</div>
+      <h2>Fixed monthly fee, priced per organisation.</h2>
+      <p>Priced by how many systems we watch. Ask us for a quote in KES, ZAR, BWP or USD.</p>
+    </div>
+    <div class="grid3 reveal">
+      <div class="card plan"><h3>Essentials</h3><div class="for">SACCOs, MFIs, brokers and SMEs · up to 50 systems</div>
+        <ul class="ticks"><li>24/7 log and endpoint monitoring</li><li>Microsoft 365 and firewall monitoring</li><li>Threat intelligence</li><li>Critical alerts acknowledged within 1 hour</li><li>90 days of history, monthly report</li></ul>
+        <a class="btn btn-ghost" href="/?topic=soc#contact">Get a quote</a></div>
+      <div class="card plan hl"><h3>Professional</h3><div class="for">Insurers, larger SACCOs, mid-size enterprises · up to 250 systems</div>
+        <ul class="ticks"><li>Everything in Essentials</li><li>Network intrusion detection sensor</li><li>Incident response hours included</li><li>Critical alerts acknowledged within 30 minutes</li><li>180 days of history, quarterly review</li></ul>
+        <a class="btn btn-primary" href="/?topic=soc#contact">Get a quote</a></div>
+      <div class="card plan"><h3>Enterprise</h3><div class="for">Banks, insurers and groups · up to 1,000 systems</div>
+        <ul class="ticks"><li>Everything in Professional</li><li>Custom detections for your systems</li><li>Named security analyst</li><li>Critical alerts acknowledged within 15 minutes</li><li>1 year of history, regulator-ready reports</li></ul>
+        <a class="btn btn-ghost" href="/?topic=soc#contact">Get a quote</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="resell">
+  <div class="wrap split">
+    <div class="reveal">
+      <div class="eyebrow" style="color:var(--accent-2)">Partner programme</div>
+      <h2>Sell a SOC under your own brand.</h2>
+      <p>IT companies, MSPs and telcos can offer managed security without building a SOC. You get wholesale pricing and a console in your name; we run the platform and back you up with our analysts.</p>
+      <ul class="checks">
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg><span><b>Your brand.</b> Your name, colours and domain on the console, login page and monthly reports.</span></li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg><span><b>Your prices.</b> Set your own price list. Billing shows your revenue, your cost and your margin each month.</span></li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg><span><b>Your customers.</b> Add customers and your own staff yourself. Each customer sees only their own data.</span></li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg><span><b>Grow a channel.</b> Distributors can add their own resellers below them.</span></li>
+      </ul>
+      <div class="actions" style="margin-top:24px"><a class="btn btn-primary" href="/?topic=soc-partner#contact">Become a partner</a></div>
+    </div>
+    <div class="tier reveal" aria-label="How resale works">
+      <div><b>Mjenzi eSOC platform</b><span>Detection, analysts, infrastructure</span></div>
+      <div><b>Distributor or reseller</b><span>Wholesale price · your brand · your margin</span></div>
+      <div><b>Your customers</b><span>SACCOs, insurers, enterprises</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow" style="color:#ff8a8a">Open source inside</div>
+      <h2>No black box, no lock-in.</h2>
+      <p>eSOC runs on proven open-source security tools used by SOCs worldwide. You never pay per-gigabyte licence fees, and if you ever leave, your data and detections come with you.</p>
+      <div class="oss"><span><b>Wazuh</b> endpoint detection</span><span><b>Suricata</b> network IDS</span><span><b>OpenSearch</b> search &amp; storage</span><span><b>Grafana</b> dashboards</span><span><b>Vector</b> log shipping</span><span><b>MITRE ATT&amp;CK</b> mapping</span><span><b>abuse.ch</b> threat feeds</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-band alt">
+  <div class="wrap reveal">
+    <h2>See it working on live data.</h2>
+    <p style="max-width:620px;margin:0 auto">We'll walk you through the console with a simulated SACCO and insurer under attack, then show you what monitoring your own systems would look like.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="/?topic=soc#contact">Book a live demo</a>
+      <a class="btn btn-ghost" href="https://wa.me/61405342017" target="_blank" rel="noopener">WhatsApp us</a>
+    </div>
+  </div>
+</section>
+
+<script src="/assets/common.js?v=20261108a"></script>
+</body>
+</html>

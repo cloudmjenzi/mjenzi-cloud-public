@@ -12,6 +12,7 @@
   const links = [
     ["cloud", "/cloud.html", "Cloud"],
     ["ai", "/ai.html", "AI"],
+    ["soc", "/esoc.html", "SOC"],
     ["infra", "/infrastructure.html", "Infrastructure"],
     ["fde", "/#fde", "FDE"],
     ["start", "/#start", "Plan &amp; price"],
@@ -55,8 +56,10 @@
             <li><a href="/cloud.html">Cloud</a></li>
             <li><a href="/ai.html">AI &amp; GPUs</a></li>
             <li><a href="/infrastructure.html">Servers &amp; infrastructure</a></li>
+            <li><a href="/esoc.html">eSOC: managed security</a></li>
             <li><a href="/#fde">FDE: engineers &amp; consulting</a></li>
             <li><a href="/cloud.html#partners">Resell our cloud</a></li>
+            <li><a href="/esoc.html#resell">Resell our SOC</a></li>
           </ul>
         </div>
         <div>
