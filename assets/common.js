@@ -4,9 +4,9 @@
   const logo = `
     <svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true">
       <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#2ee6c5"/><stop offset=".55" stop-color="#7b8cff"/><stop offset="1" stop-color="#ffb547"/></linearGradient></defs>
+        <stop offset="0" stop-color="#ffe600"/><stop offset="1" stop-color="#ffe600"/></linearGradient></defs>
       <rect x="1" y="1" width="38" height="38" rx="11" fill="url(#lg)"/>
-      <path d="M10 28V13l10 9 10-9v15" fill="none" stroke="#070b14" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M10 28V13l10 9 10-9v15" fill="none" stroke="#1a1a24" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>`;
 
   const links = [

@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/styles.css?v=20261108a">
+  <link rel="stylesheet" href="/assets/styles.css?v=20261116a">
   <style>
     .prod { display: flex; flex-direction: column; }
     .prod h3 { margin-bottom: 8px; }
@@ -23,7 +23,7 @@
     .rack { border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 22px; background: var(--surface); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .82rem; }
     .rack .u { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; background: rgba(255,255,255,.02); }
     .rack .u span:last-child { color: var(--muted); text-align: right; }
-    .rack .u.net { border-color: rgba(255,181,71,.4); }
+    .rack .u.net { border-color: rgba(255, 255, 255,.4); }
     .rack .cap { color: var(--muted); margin: 12px 0 0; font-family: Inter, sans-serif; font-size: .85rem; }
     .regions { display: flex; flex-wrap: wrap; gap: 10px; }
     .regions span { border: 1px solid var(--line-strong); border-radius: 999px; padding: 8px 14px; font-size: .9rem; }
@@ -65,7 +65,7 @@
         <li>Data never leaves your building</li>
         <li>Can link to our regions for backup and extra capacity</li>
       </ul>
-      <div class="actions"><a class="btn btn-primary" href="/sizing.html" style="background:var(--accent-2);color:#2a1a00;box-shadow:0 8px 30px rgba(255,181,71,.25)">Size your hardware</a><a class="btn btn-ghost" href="#private">How it works</a></div>
+      <div class="actions"><a class="btn btn-primary" href="/sizing.html" style="background:var(--accent-2);color:#1a1a24;box-shadow:0 8px 30px rgba(255, 255, 255,.25)">Size your hardware</a><a class="btn btn-ghost" href="#private">How it works</a></div>
     </div>
   </div>
 </section>
@@ -176,7 +176,7 @@
   </div>
 </section>
 
-<script src="/assets/common.js?v=20261108a"></script>
+<script src="/assets/common.js?v=20261116a"></script>
 <script>
   document.querySelectorAll("[data-partner]").forEach((b) => b.addEventListener("click", () => {
     Mjenzi.leadDialog({
