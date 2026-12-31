@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/styles.css?v=20261116a">
+  <link rel="stylesheet" href="/assets/styles.css?v=20261231a">
 </head>
 <body data-page="blog">
 <section class="tool-hero">
@@ -24,12 +24,19 @@
     <div class="eyebrow">Blog</div>
     <h1 style="font-size:clamp(2.2rem,5vw,3.4rem)">Notes from the cloud builders.</h1>
     <p style="max-width:680px">News, practical guides and engineering notes on sovereign cloud, GPU infrastructure and AI in Africa and Australia.</p>
-    <div class="tchips filters" role="group" aria-label="Filter by topic"><button class="tchip active" data-tag="">All</button><button class="tchip" data-tag="africa">Africa</button><button class="tchip" data-tag="ai">AI</button><button class="tchip" data-tag="announcements">Announcements</button><button class="tchip" data-tag="australia">Australia</button><button class="tchip" data-tag="cloud">Cloud</button><button class="tchip" data-tag="compliance">Compliance</button><button class="tchip" data-tag="engineering">Engineering</button><button class="tchip" data-tag="gpu">GPU</button><button class="tchip" data-tag="partners">Partners</button><button class="tchip" data-tag="sovereignty">Sovereignty</button></div>
+    <div class="tchips filters" role="group" aria-label="Filter by topic"><button class="tchip active" data-tag="">All</button><button class="tchip" data-tag="africa">Africa</button><button class="tchip" data-tag="ai">AI</button><button class="tchip" data-tag="announcements">Announcements</button><button class="tchip" data-tag="australia">Australia</button><button class="tchip" data-tag="cloud">Cloud</button><button class="tchip" data-tag="compliance">Compliance</button><button class="tchip" data-tag="engineering">Engineering</button><button class="tchip" data-tag="fde">FDE</button><button class="tchip" data-tag="gpu">GPU</button><button class="tchip" data-tag="healthcare">Healthcare</button><button class="tchip" data-tag="insurance">Insurance</button><button class="tchip" data-tag="partners">Partners</button><button class="tchip" data-tag="sovereignty">Sovereignty</button></div>
   </div>
 </section>
 <section style="padding-top:12px">
   <div class="wrap">
     <div class="grid g3 post-grid" id="posts">
+      <a class="card post-card reveal" href="/blog/forward-deployed-engineering-insurance-hospitals.html" data-tags="fde ai insurance healthcare">
+        <img class="post-cover" src="/blog/images/fde-cover.png" alt="" loading="lazy">
+        <div class="post-meta"><time datetime="2026-12-31">31 December 2026</time> · 10 min read</div>
+        <h3>Forward Deployed Engineering: how it works, with examples from insurance and hospitals</h3>
+        <p>What FDE is, the four stages of an engagement, and what it could look like for a motor insurer and a hospital, including where a person must stay in charge.</p>
+        <div class="tchips"><span class="tchip">FDE</span><span class="tchip">AI</span><span class="tchip">Insurance</span><span class="tchip">Healthcare</span></div>
+      </a>
       <a class="card post-card reveal" href="/blog/introducing-mjenzi-cloud-platform.html" data-tags="announcements cloud partners">
         <div class="post-cover gen" aria-hidden="true"><span>Announcements</span></div>
         <div class="post-meta"><time datetime="2026-11-06">6 November 2026</time> · 3 min read</div>
@@ -72,6 +79,6 @@
     apply(new URLSearchParams(location.search).get("tag") || "");
   })();
 </script>
-<script src="/assets/common.js?v=20261116a"></script>
+<script src="/assets/common.js?v=20261231a"></script>
 </body>
 </html>

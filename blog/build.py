@@ -13,8 +13,12 @@ Front matter (between --- lines at the top of each post):
     summary: One or two sentences for cards    (required)
     author:  Mjenzi Cloud team                 (optional)
     tags:    Cloud, Africa                     (optional, comma separated)
-    image:   /blog/images/cover.jpg            (optional cover image)
+    image:   /blog/images/cover.png            (optional cover, 16:9; also the social preview)
+    image_alt: What the cover shows            (optional, for screen readers)
     draft:   true                              (optional, skips the post)
+
+Step diagrams: a ```flow block, one step per line as "Who | Title | Detail".
+Steps where Who is "Person" are highlighted.
 """
 from __future__ import annotations
 
@@ -29,7 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BLOG = ROOT / "blog"
 POSTS = BLOG / "posts"
 SITE = "https://mjenzi.cloud"
-ASSET_V = "20261116a"  # bump when assets/styles.css or assets/common.js change
+ASSET_V = "20261231a"  # bump when assets/styles.css or assets/common.js change
 STATIC_PAGES = [("/", "1.0"), ("/cloud.html", "0.9"), ("/ai.html", "0.9"), ("/esoc.html", "0.9"), ("/infrastructure.html", "0.9"), ("/assessment.html", "0.8"),
                 ("/sizing.html", "0.8"), ("/cloud-config.html", "0.8"), ("/blog/", "0.7"),
                 ("/privacy.html", "0.3")]
@@ -97,6 +101,12 @@ def markdown(src: str) -> tuple[str, list[tuple[str, str]]]:
                 buf.append(lines[i])
                 i += 1
             i += 1
+            if lang == "flow":
+                steps = [[c.strip() for c in ln.split("|", 2)] for ln in buf if ln.count("|") >= 2]
+                out.append('<ol class="flow">' + "".join(
+                    f'<li{" class=person" if who.lower() == "person" else ""}><span class="who">{inline(who)}</span>'
+                    f"<b>{inline(t)}</b><span>{inline(d)}</span></li>" for who, t, d in steps) + "</ol>")
+                continue
             cls = f' class="lang-{esc(lang)}"' if lang else ""
             out.append(f"<pre><code{cls}>{esc(chr(10).join(buf))}</code></pre>")
             continue
@@ -200,7 +210,7 @@ def load_posts() -> list[dict]:
             "slug": slugify(slug), "title": meta["title"], "date": d, "summary": meta["summary"],
             "author": meta.get("author") or "Mjenzi Cloud team",
             "tags": [t.strip() for t in meta.get("tags", "").split(",") if t.strip()],
-            "image": meta.get("image", ""), "body": body, "toc": toc,
+            "image": meta.get("image", ""), "image_alt": meta.get("image_alt", ""), "body": body, "toc": toc,
             "minutes": max(1, -(-words // 200)),
         })
     posts.sort(key=lambda p: (p["date"], p["title"]), reverse=True)
@@ -282,6 +292,9 @@ def build_post(p: dict, posts: list[dict]) -> str:
         "publisher": {"@type": "Organization", "name": "Mjenzi Cloud", "url": SITE},
         "mainEntityOfPage": f"{SITE}/blog/{p['slug']}.html",
     }
+    if p["image"]:
+        ld["image"] = SITE + p["image"] if p["image"].startswith("/") else p["image"]
+    hero = (f'\n    <img class="post-hero" src="{esc(p["image"])}" alt="{esc(p["image_alt"])}">' if p["image"] else "")
     import json
     nav = ""
     if newer or older:
@@ -310,7 +323,7 @@ def build_post(p: dict, posts: list[dict]) -> str:
     <div class="tchips">{tag_chips(p['tags'])}</div>
     <h1>{esc(p['title'])}</h1>
     <p class="post-lede">{esc(p['summary'])}</p>
-    <div class="post-meta">{esc(p['author'])} · <time datetime="{p['date']}">{nice_date(p['date'])}</time> · {p['minutes']} min read</div>
+    <div class="post-meta">{esc(p['author'])} · <time datetime="{p['date']}">{nice_date(p['date'])}</time> · {p['minutes']} min read</div>{hero}
   </header>
   <div class="wrap post-layout">
     <div class="prose">

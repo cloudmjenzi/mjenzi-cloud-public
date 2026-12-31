@@ -179,6 +179,16 @@ a.tchip:hover, button.tchip:hover { color: var(--text); border-color: var(--acce
 .post-head .back:hover { color: var(--accent); }
 .post-head h1 { font-size: clamp(2rem, 4.6vw, 3.2rem); line-height: 1.12; margin: 16px 0 14px; }
 .post-lede { font-size: 1.15rem; color: #e1e1e6; margin: 0 0 16px; }
+.post-head > .post-hero { width: 100%; max-width: 1036px; aspect-ratio: 16/9; object-fit: cover; border-radius: var(--radius); border: 1px solid var(--line); margin-top: 28px; }
+.prose .flow { list-style: none; padding: 0; margin: 1.4em 0 1.8em; }
+.prose .flow li { position: relative; margin: 0; padding: 0 0 22px 32px; border-left: 2px solid var(--line-strong); margin-left: 8px; line-height: 1.55; }
+.prose .flow li:last-child { border-color: transparent; padding-bottom: 0; }
+.prose .flow li::before { content: ""; position: absolute; left: -9px; top: 4px; width: 16px; height: 16px; border-radius: 50%; background: var(--surface-2); border: 2px solid #747480; box-sizing: border-box; }
+.prose .flow li.person::before { background: var(--accent); border-color: var(--accent); }
+.prose .flow .who { display: block; font-size: .8rem; font-weight: 600; color: var(--muted); }
+.prose .flow .person .who { color: var(--accent); }
+.prose .flow b { display: block; color: var(--text); }
+.prose .flow li > span:last-child { color: var(--muted); font-size: .96rem; }
 .post-layout { display: grid; grid-template-columns: minmax(0, 760px) 220px; gap: 56px; align-items: start; padding-bottom: 80px; }
 .toc { position: sticky; top: 96px; display: flex; flex-direction: column; gap: 8px; font-size: .88rem; border-left: 1px solid var(--line); padding-left: 18px; }
 .toc b { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); margin-bottom: 4px; }

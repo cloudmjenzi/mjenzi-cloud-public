@@ -10,6 +10,7 @@
   <url><loc>https://mjenzi.cloud/cloud-config.html</loc><priority>0.8</priority></url>
   <url><loc>https://mjenzi.cloud/blog/</loc><priority>0.7</priority></url>
   <url><loc>https://mjenzi.cloud/privacy.html</loc><priority>0.3</priority></url>
+  <url><loc>https://mjenzi.cloud/blog/forward-deployed-engineering-insurance-hospitals.html</loc><lastmod>2026-12-31</lastmod><priority>0.6</priority></url>
   <url><loc>https://mjenzi.cloud/blog/introducing-mjenzi-cloud-platform.html</loc><lastmod>2026-11-06</lastmod><priority>0.6</priority></url>
   <url><loc>https://mjenzi.cloud/blog/how-much-gpu-do-you-need-to-run-an-llm.html</loc><lastmod>2026-11-06</lastmod><priority>0.6</priority></url>
   <url><loc>https://mjenzi.cloud/blog/data-residency-kenya-south-africa-botswana-australia.html</loc><lastmod>2026-11-06</lastmod><priority>0.6</priority></url>

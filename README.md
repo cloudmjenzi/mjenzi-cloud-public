@@ -30,7 +30,9 @@ Plain static HTML, CSS and JavaScript. No build step.
 4. Run `python3 blog/build.py` to preview locally (it also refreshes the blog index, RSS feed, sitemap and the home page's latest posts).
 5. Deploy as usual. `deploy/deploy.sh` runs the build for you.
 
-Images go in `blog/images/` and are referenced as `/blog/images/name.jpg`.
+Images go in `blog/images/` and are referenced as `/blog/images/name.jpg`. A 16:9 `image:` appears at the top of the post, on its card and in link previews; describe it in `image_alt:`.
+
+For a step diagram, use a ` ```flow ` block with one step per line: `Who | Title | Detail`. Steps where Who is `Person` are highlighted.
 
 ## Run locally
 
