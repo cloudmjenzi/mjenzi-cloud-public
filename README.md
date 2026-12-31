@@ -7,7 +7,7 @@ Source for [mjenzi.cloud](https://mjenzi.cloud): sovereign cloud, GPU and AI inf
 | Path | What it is |
 |---|---|
 | `index.html` | Home page: IaaS, Mjenzi AI, Forward Deployed Engineering, network, servers, contact |
-| `assessment.html` | Cloud & AI Rapid Assessment (readiness score, maturity level, action plan) |
+| `assessment.html` | Cloud & AI Rapid Assessment. Emails the visitor their results and can request a follow-up call. Questions and advice live in `assets/assessment-data.js`, shared with the email builder `api/assessment_report.py` |
 | `sizing.html` | Server Sizing Configurator (bill of materials / spec sheet) |
 | `cloud-config.html` | Cloud Configuration Sheet (ready-to-quote cloud configuration) |
 | `cloud.html` | Cloud: use Mjenzi Cloud (service) or build a private cloud (hardware); resell programme |

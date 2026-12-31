@@ -127,7 +127,7 @@ window.Mjenzi = {
     try {
       const res = await fetch(this.API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const body = await res.json().catch(() => ({}));
-      if (res.ok && body.ok) return { ok: true, id: body.id };
+      if (res.ok && body.ok) return { ok: true, id: body.id, results: body.results };
       return { ok: false, offline: res.status >= 500 || res.status === 404, error: body.error || "Something went wrong. Please try again." };
     } catch (e) {
       return { ok: false, offline: true, error: "Form server not reachable." };
@@ -140,6 +140,7 @@ window.Mjenzi = {
 
   // Modal that collects contact details, then submits a tool result.
   // opts: { type, title, intro, reference, summary: () => string, data: () => object }
+  // Optional: company (prefill), submitLabel, followup (true adds call preferences; assessment only)
   leadDialog(opts) {
     let dlg = document.getElementById("leadDlg");
     if (!dlg) {
@@ -155,16 +156,20 @@ window.Mjenzi = {
         <p>${this.esc(opts.intro || "Leave your details and a Mjenzi engineer will get back to you, usually within one business day.")}</p>
         <div class="field-row">
           <div class="field"><label for="ld-name">Name</label><input id="ld-name" name="name" required autocomplete="name"></div>
-          <div class="field"><label for="ld-company">Company</label><input id="ld-company" name="company" autocomplete="organization"></div>
+          <div class="field"><label for="ld-company">Company</label><input id="ld-company" name="company" autocomplete="organization" value="${this.esc(opts.company || "")}"></div>
         </div>
         <div class="field-row">
           <div class="field"><label for="ld-email">Work email</label><input id="ld-email" name="email" type="email" required autocomplete="email"></div>
           <div class="field"><label for="ld-phone">Phone</label><input id="ld-phone" name="phone" type="tel" autocomplete="tel"></div>
         </div>
+        ${opts.followup ? `<div class="field-row">
+          <div class="field"><label for="ld-how">Contact me by</label><select id="ld-how" name="contact_method"><option>Phone</option><option>WhatsApp</option><option>Email</option></select></div>
+          <div class="field"><label for="ld-when">Best day or time (optional)</label><input id="ld-when" name="best_time" maxlength="60" placeholder="e.g. Tuesday morning, Nairobi time"></div>
+        </div>` : ""}
         <div class="field"><label for="ld-msg">Anything else we should know? (optional)</label><textarea id="ld-msg" name="message" rows="3"></textarea></div>
         <div class="hp" aria-hidden="true"><label for="ld-web">Website</label><input id="ld-web" name="website" tabindex="-1" autocomplete="off"></div>
         <p class="form-status" role="status" aria-live="polite"></p>
-        <div class="actions"><button type="submit" class="btn btn-primary">Send to Mjenzi</button><button type="button" class="btn btn-ghost dlg-cancel">Cancel</button></div>
+        <div class="actions"><button type="submit" class="btn btn-primary">${this.esc(opts.submitLabel || "Send to Mjenzi")}</button><button type="button" class="btn btn-ghost dlg-cancel">Cancel</button></div>
         <p class="hint">${opts.reference ? `Reference ${this.esc(opts.reference)} · ` : ""}We use your details only to respond to you. See our <a href="/privacy.html" target="_blank" style="text-decoration:underline">Privacy Policy</a>.</p>
       </form>`;
     const form = dlg.querySelector("form");
@@ -180,11 +185,26 @@ window.Mjenzi = {
         message: f.get("message"), website: f.get("website"),
         summary: opts.summary(), data: opts.data ? opts.data() : null,
       };
+      if (opts.type === "assessment") Object.assign(payload, { followup: !!opts.followup, contact_method: f.get("contact_method"), best_time: f.get("best_time") });
+      if (opts.followup && payload.contact_method !== "Email" && !String(payload.phone || "").trim()) {
+        const s = form.querySelector(".form-status");
+        s.className = "form-status err"; s.textContent = "Please add a phone number so we can reach you, or choose Email.";
+        form.querySelector("#ld-phone").focus();
+        return;
+      }
       const done = await this.handleSubmit(form, payload, `${opts.title} ${opts.reference || ""}`.trim());
-      if (done) setTimeout(close, 2200);
+      if (done && opts.type === "assessment") { form.querySelector('[type="submit"]').remove(); form.querySelector(".dlg-cancel").textContent = "Close"; }
+      else if (done) setTimeout(close, 2200);
     });
     dlg.showModal();
     dlg.querySelector("#ld-name").focus();
+  },
+
+  thanks(p, results) {
+    if (p.type !== "assessment") return "Thanks! We've received it and will be in touch shortly.";
+    const call = p.followup ? " An engineer will contact you to arrange your call, usually within one business day." : "";
+    if (results === "sending") return `Thanks! Your results are on their way to ${p.email}. If they don't arrive in a few minutes, check your spam folder.${call}`;
+    return `Thanks! We've received your assessment, but we couldn't email you a copy. You can print or save the results from this page.${call}`;
   },
 
   // Shared submit flow: validate, post, show status; offer email if the server is unreachable.
@@ -201,7 +221,7 @@ window.Mjenzi = {
     const r = await this.submit(payload);
     btn.disabled = false; btn.textContent = label;
     if (r.ok) {
-      status.textContent = "Thanks! We've received it and will be in touch shortly.";
+      status.textContent = this.thanks(payload, r.results);
       status.classList.add("ok");
       form.reset();
       return true;

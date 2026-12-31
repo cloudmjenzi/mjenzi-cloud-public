@@ -11,8 +11,13 @@ Handles every form on the site with one endpoint:
           "reference": "MJZ-SZ-...",          (tool sheets only)
           "summary":   "plain-text summary",   (tool sheets only)
           "data":      { ...full tool output } (tool sheets only)
-          "website":   ""                      (honeypot - must stay empty)
+          "website":   "",                     (honeypot - must stay empty)
+          "followup":  true, "contact_method": "WhatsApp", "best_time": "..."
+                                               (assessment only: call requested)
         }
+
+Assessments also email the visitor their results (see assessment_report.py).
+The reply's "results" says what happened: sending, limited or unavailable.
 
 Every submission is saved to a SQLite database, then emailed to the sales
 inbox (Reply-To is set to the customer so you can answer straight away).
@@ -43,9 +48,11 @@ import threading
 import time
 from datetime import datetime, timezone
 from email.message import EmailMessage
-from email.utils import formataddr
+from email.utils import formataddr, formatdate, make_msgid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+
+import assessment_report
 
 HOST = os.environ.get("HOST", "127.0.0.1")
 PORT = int(os.environ.get("PORT", "8082"))
@@ -63,6 +70,13 @@ SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD", "")
 MAIL_FROM = os.environ.get("MAIL_FROM", SMTP_USER)
 MAIL_TO = [a.strip() for a in os.environ.get("MAIL_TO", "cloudmjenzi@gmail.com").split(",") if a.strip()]
 
+# Assessment results sent to visitors: where replies go, and limits that stop misuse
+RESULTS_REPLY_TO = os.environ.get("RESULTS_REPLY_TO", "kinyua@mjenzi.cloud")
+RESULTS_PER_ADDRESS = 3    # per 24 hours
+RESULTS_PER_IP = 10        # per 24 hours
+RESULTS_PER_DAY = 150      # all visitors (Gmail allows about 500 a day)
+CONTACT_METHODS = ("Phone", "WhatsApp", "Email")
+
 TYPES = {"contact": "Website enquiry", "assessment": "Cloud & AI assessment",
          "sizing": "Server sizing quote request", "cloud": "Cloud configuration pricing request",
          "partner": "Partner program enquiry"}
@@ -70,6 +84,8 @@ MAX_BODY = 200_000
 RATE_LIMIT = 8          # submissions ...
 RATE_WINDOW = 15 * 60   # ... per 15 minutes per IP
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+# Stricter, for addresses we send to: exactly one plain mailbox
+MAILBOX_RE = re.compile(r"[A-Za-z0-9._%+'-]+@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}")
 
 _hits: dict[str, list[float]] = {}
 _lock = threading.Lock()
@@ -87,6 +103,8 @@ def db() -> sqlite3.Connection:
         received TEXT NOT NULL, type TEXT NOT NULL, reference TEXT,
         name TEXT, email TEXT, phone TEXT, company TEXT, topic TEXT,
         message TEXT, summary TEXT, data TEXT, ip TEXT, emailed INTEGER DEFAULT 0)""")
+    con.execute("""CREATE TABLE IF NOT EXISTS results_emails (
+        lead_id INTEGER, sent_at REAL NOT NULL, email TEXT NOT NULL, ip TEXT, status TEXT NOT NULL)""")
     return con
 
 
@@ -117,12 +135,46 @@ def mark_emailed(lead_id: int) -> None:
         con.execute("UPDATE leads SET emailed=1 WHERE id=?", (lead_id,))
 
 
-def send_email(lead_id: int, e: dict) -> bool:
+def reserve_results(lead_id: int, email: str, ip: str) -> bool:
+    """Count this results email against the limits. False if one is reached."""
+    since, addr = time.time() - 86400, email.lower()
+    with _lock, closing(db()) as con, con:
+        def used(where="1=1", *args):
+            return con.execute(f"SELECT COUNT(*) FROM results_emails WHERE sent_at>? AND {where}", (since, *args)).fetchone()[0]
+        if (used("email=?", addr) >= RESULTS_PER_ADDRESS or used("ip=?", ip) >= RESULTS_PER_IP
+                or used() >= RESULTS_PER_DAY):
+            return False
+        con.execute("INSERT INTO results_emails VALUES (?,?,?,?,'queued')", (lead_id, time.time(), addr, ip))
+        return True
+
+
+def results_status(lead_id: int, status: str) -> None:
+    with _lock, closing(db()) as con, con:
+        con.execute("UPDATE results_emails SET status=? WHERE lead_id=?", (status, lead_id))
+
+
+def send_results(e: dict, report: tuple[str, str, str]) -> None:
+    """Email the visitor their own assessment results."""
+    subject, text, page = report
+    msg = EmailMessage()
+    msg["Subject"] = subject
+    msg["From"] = formataddr(("Mjenzi Cloud", MAIL_FROM))
+    msg["To"] = e["email"]
+    msg["Reply-To"] = RESULTS_REPLY_TO
+    msg["Date"] = formatdate()
+    msg["Message-ID"] = make_msgid(domain="mjenzi.cloud")
+    msg["Auto-Submitted"] = "auto-generated"
+    msg.set_content(text)
+    msg.add_alternative(page, subtype="html")
+    deliver(msg)
+
+
+def send_email(lead_id: int, e: dict, results: str = "") -> bool:
     if not (SMTP_HOST and MAIL_TO):
         log(f"Lead #{lead_id} saved. Email not configured (SMTP_HOST empty).")
         return False
     msg = EmailMessage()
-    subject = TYPES[e["type"]] + (f" {e['reference']}" if e["reference"] else "")
+    subject = ("Call requested: " if e.get("followup") else "") + TYPES[e["type"]] + (f" {e['reference']}" if e["reference"] else "")
     msg["Subject"] = f"{subject}: {e['name']}" + (f" ({e['company']})" if e["company"] else "")
     msg["From"] = formataddr(("Mjenzi Cloud website", MAIL_FROM))
     msg["To"] = ", ".join(MAIL_TO)
@@ -134,6 +186,8 @@ def send_email(lead_id: int, e: dict) -> bool:
         lines.append(f"Topic:    {e['topic']}")
     if e["reference"]:
         lines.append(f"Ref:      {e['reference']}")
+    if results:
+        lines.append(f"Results:  {results}")
     lines.append(f"Received: {e['received']}")
     if e["message"]:
         lines += ["", "Message:", e["message"]]
@@ -144,6 +198,11 @@ def send_email(lead_id: int, e: dict) -> bool:
         msg.add_attachment(json.dumps(e["data"], indent=2, ensure_ascii=False).encode(),
                            maintype="application", subtype="json",
                            filename=f"{e['reference'] or 'lead-' + str(lead_id)}.json")
+    deliver(msg)
+    return True
+
+
+def deliver(msg: EmailMessage) -> None:
     ctx = ssl.create_default_context()
     if SMTP_SECURITY == "ssl":
         smtp = smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT, context=ctx, timeout=20)
@@ -155,7 +214,6 @@ def send_email(lead_id: int, e: dict) -> bool:
         if SMTP_USER:
             s.login(SMTP_USER, SMTP_PASSWORD)
         s.send_message(msg)
-    return True
 
 
 def clean(v, n: int) -> str:
@@ -238,6 +296,12 @@ class Handler(BaseHTTPRequestHandler):
             "data": data,
             "ip": self.client_ip(),
         }
+        if ftype == "assessment":
+            entry["followup"] = d.get("followup") is True
+            how = d.get("contact_method") if d.get("contact_method") in CONTACT_METHODS else ""
+            when = " ".join(clean(d.get("best_time"), 60).split())
+            entry["topic"] = ("Follow-up call requested" + (f" by {how}" if how else "") + (f", best time: {when}" if when else "")
+                              if entry["followup"] else "Results only, no call requested")
         if not entry["name"] or not EMAIL_RE.match(entry["email"]):
             return self.send_json(400, {"error": "Please give your name and a valid email address."})
         if ftype == "contact" and not entry["message"]:
@@ -252,14 +316,38 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(500, {"error": "Sorry, we couldn't save that. Please email kinyua@mjenzi.cloud."})
         log(f"Lead #{lead_id} saved ({ftype}, {entry['email']})")
 
-        def mail():  # don't make the visitor wait for SMTP
+        report, results = None, ""
+        if ftype == "assessment":
+            results = "unavailable"
             try:
-                if send_email(lead_id, entry):
+                if SMTP_HOST and MAILBOX_RE.fullmatch(entry["email"]):
+                    report = assessment_report.build(entry["name"], entry["reference"], data, entry["followup"], how)
+                if report:
+                    results = "sending" if reserve_results(lead_id, entry["email"], entry["ip"]) else "limited"
+            except Exception as e:  # the lead is saved, so carry on without the results email
+                log(f"Could not prepare results for lead #{lead_id}: {e!r}")
+
+        def mail():  # don't make the visitor wait for SMTP
+            note = {"limited": "NOT emailed to the visitor (daily limit reached)",
+                    "unavailable": "NOT emailed to the visitor"}.get(results, "")
+            if results == "sending":
+                try:
+                    send_results(entry, report)
+                    note, status = "emailed to the visitor", "sent"
+                except Exception as e:
+                    log(f"Results email for lead #{lead_id} failed: {e!r}")
+                    note, status = "FAILED to email the visitor, please send them on", "failed"
+                try:
+                    results_status(lead_id, status)
+                except sqlite3.Error as e:
+                    log(f"Could not record results email for lead #{lead_id}: {e!r}")
+            try:
+                if send_email(lead_id, entry, note):
                     mark_emailed(lead_id)
             except Exception as e:  # lead is saved, so just log it
                 log(f"Email for lead #{lead_id} failed: {e!r}")
         threading.Thread(target=mail, daemon=True).start()
-        return self.send_json(200, {"ok": True, "id": lead_id})
+        return self.send_json(200, {"ok": True, "id": lead_id, **({"results": results} if results else {})})
 
     # ---- GET: health, admin export, static files (local testing only) ----
     def do_GET(self):
